@@ -1,0 +1,70 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="墨屏" Manufacturer="墨屏" Version="1.1.1" Language="2052" Codepage="936"
+           Scope="perUser" InstallerVersion="500" UpgradeCode="143DCD1F-E213-4282-AEE2-524D76D3F555">
+    <SummaryInformation Description="墨屏 1.1.1 安装程序" Manufacturer="墨屏" Codepage="936" />
+    <MajorUpgrade DowngradeErrorMessage="本机已安装更高版本的墨屏。" Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high"/>
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPPRODUCTICON" Value="MoPingIcon" />
+    <Property Id="NET48">
+      <RegistrySearch Id="FindRuntime" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR (VersionNT64 AND NET48 &gt;= &quot;#528040&quot;)" Message="墨屏需要 64 位 Windows 和 .NET Framework 4.8 或更高版本。"/>
+    <Icon Id="MoPingIcon" SourceFile="Moon.ico"/><Binary Id="MoPingIcon" SourceFile="Moon.ico"/>
+    <StandardDirectory Id="StartupFolder" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="AppsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="MoPing">
+          <Component Id="Program" Guid="F03E6BB6-E6AC-40C1-9A04-C2F540C418B9">
+            <File Id="MoPingExe" Source="$(var.AppPath)" Name="墨屏.exe" />
+            <RegistryValue Root="HKCU" Key="Software\MoPing\Installation" Name="Location" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes"/>
+            <RemoveFolder Id="FolderCleanup" On="uninstall"/>
+            <RemoveFile Id="CleanLoginLink" Directory="StartupFolder" Name="MoPing-143DCD1F.lnk" On="uninstall"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="Shortcut" Guid="864F6621-CF58-4328-881C-05D2FE0CAD2C">
+        <Shortcut Id="MoPingMenu" Name="墨屏" Description="视频号黑屏与同步静音" Target="[#MoPingExe]" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\MoPing\Installation" Name="StartMenu" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Main" Title="墨屏" Level="1">
+      <ComponentRef Id="Program"/><ComponentRef Id="Shortcut"/>
+    </Feature>
+    <Property Id="DefaultUIFont" Value="Normal"/>
+    <UI>
+      <TextStyle Id="Normal" FaceName="Microsoft YaHei UI" Size="9"/>
+      <TextStyle Id="Heading" FaceName="Microsoft YaHei UI" Size="14" Bold="yes" Red="15" Green="69" Blue="72" />
+      <Dialog Id="Welcome" Width="355" Height="190" Title="墨屏安装程序">
+        <Control Id="Icon" Type="Icon" X="19" Y="20" Width="32" Height="32" IconSize="32" Text="MoPingIcon" />
+        <Control Id="Title" Type="Text" X="54" Y="21" Width="276" Height="24" Transparent="yes" Text="{\Heading}安装墨屏 1.1.1" />
+        <Control Id="Caption" Type="Text" X="20" Y="57" Width="317" Height="34" Text="为当前 Windows 用户安装微信视频号黑屏与静音工具，并在开始菜单中创建快捷方式。" />
+        <Control Id="Target" Type="Text" X="20" Y="93" Width="317" Height="26" Text="安装位置　[INSTALLFOLDER]"/>
+        <Control Id="Reminder" Type="Text" X="20" Y="121" Width="317" Height="20" Text="如果已运行免安装版，请先在托盘中退出墨屏。"/>
+        <Control Id="Line" Type="Line" X="0" Y="146" Width="355" Height="1"/>
+        <Control Id="Go" Type="PushButton" X="192" Y="156" Width="68" Height="22" Default="yes" Text="安装">
+          <Publish Event="EndDialog" Value="Return"/>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="268" Y="156" Width="68" Height="22" Cancel="yes" Text="取消">
+          <Publish Event="EndDialog" Value="Exit"/>
+        </Control>
+      </Dialog>
+      <Dialog Id="Finish" Width="355" Height="155" Title="墨屏安装程序">
+        <Control Id="Icon" Type="Icon" X="19" Y="20" Width="32" Height="32" IconSize="32" Text="MoPingIcon"/>
+        <Control Id="Title" Type="Text" X="54" Y="21" Width="274" Height="24" Text="{\Heading}安装完成" />
+        <Control Id="Description" Type="Text" X="20" Y="59" Width="311" Height="42" Text="从开始菜单打开「墨屏」即可启用拦截。点击任务栏托盘里的月亮图标可随时修改设置。"/>
+        <Control Id="Line" Type="Line" X="0" Y="112" Width="355" Height="1"/>
+        <Control Id="Done" Type="PushButton" X="268" Y="121" Width="68" Height="22" Default="yes" Cancel="yes" Text="完成">
+          <Publish Event="EndDialog" Value="Return"/>
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="Welcome" After="CostFinalize" Condition="NOT Installed" />
+        <Show Dialog="Finish" OnExit="success" Condition="NOT Installed AND NOT REMOVE" />
+      </InstallUISequence>
+    </UI>
+  </Package>
+</Wix>

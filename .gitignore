@@ -1,0 +1,15 @@
+/dist/
+/tests/bin/
+/bin/
+/obj/
+.vs/
+*.exe
+*.dll
+*.msi
+*.wixpdb
+*.pdb
+*.zip
+*.log
+*.user
+Thumbs.db
+Desktop.ini
